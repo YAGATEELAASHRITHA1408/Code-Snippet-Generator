@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ tpl.name }} ({{ lang.label }}){% endblock %}
+
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('index', lang=tpl.language) }}#templates">{{ lang.label }} templates</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ tpl.name }}</span>
+</nav>
+
+<header class="page-head" style="--lang: {{ lang.color }}">
+  <h1>{{ tpl.name }}</h1>
+  {% if tpl.description %}<p class="page-sub">{{ tpl.description }}</p>{% endif %}
+  <p class="page-meta">
+    <span class="swatch" aria-hidden="true"></span>{{ lang.label }}, {{ tpl.category }}
+    {% if not tpl.is_builtin %}<span class="tag-custom">Yours</span>{% endif %}
+  </p>
+</header>
+
+<div class="workbench">
+  <div class="side">
+    <form class="panel param-form" method="post" action="{{ url_for('generate', template_id=tpl.id) }}">
+      <h2>Your values</h2>
+      {% for p in params %}
+        <div class="field">
+          <label for="f-{{ p.name }}">{{ p.label }}</label>
+          <input id="f-{{ p.name }}" name="p_{{ p.name }}" value="{{ values[p.name] }}"
+                 autocomplete="off" spellcheck="false" maxlength="500">
+          {% if p.default %}<span class="field-hint">Example: {{ p.default }}</span>{% endif %}
+        </div>
+      {% else %}
+        <p class="hint">This template has no blanks. Generate it as it is.</p>
+      {% endfor %}
+      <button class="btn btn-primary btn-block" type="submit">Generate code</button>
+    </form>
+
+    {% if not tpl.is_builtin %}
+      <form method="post" action="{{ url_for('delete_template', template_id=tpl.id) }}"
+            data-confirm="Delete the “{{ tpl.name }}” template? Snippets you saved from it stay in your library.">
+        <button class="btn btn-danger btn-block" type="submit">Delete this template</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <section class="output" aria-live="polite" aria-label="Result">
+    {% if error %}
+      <div class="alert alert-error" role="alert"><span>{{ error }}</span></div>
+    {% endif %}
+
+    {% if code %}
+      <div class="code-panel">
+        <div class="code-bar">
+          <span class="file-name">{{ filename }}</span>
+          <div class="code-actions">
+            <button type="button" class="btn-code" data-copy="#generated-code">Copy</button>
+            <button type="button" class="btn-code" data-download="#generated-code" data-filename="{{ filename }}">Download</button>
+          </div>
+        </div>
+        <pre><code id="generated-code" class="language-{{ lang.hljs }}">{{ code }}</code></pre>
+      </div>
+
+      <form class="panel save-form" method="post" action="{{ url_for('save_snippet') }}">
+        <input type="hidden" name="template_id" value="{{ tpl.id }}">
+        {% for p in params %}
+          <input type="hidden" name="p_{{ p.name }}" value="{{ values[p.name] }}">
+        {% endfor %}
+        <label for="title">Save as</label>
+        <input id="title" name="title" value="{{ title }}" maxlength="120" required>
+        <button class="btn btn-secondary" type="submit">Save to library</button>
+      </form>
+    {% else %}
+      <div class="code-panel is-source">
+        <div class="code-bar">
+          <span class="file-name">Template</span>
+          <span class="code-legend"><mark class="blank">{{ '{{ highlighted }}' }}</mark> parts are filled from your values</span>
+        </div>
+        <pre><code class="nohighlight">{{ tpl.body|mark_blanks }}</code></pre>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

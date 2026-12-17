@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ snippet.title }}{% endblock %}
+
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('library') }}">My snippets</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ snippet.title }}</span>
+</nav>
+
+<header class="page-head" style="--lang: {{ lang.color }}">
+  <h1>{{ snippet.title }}</h1>
+  <p class="page-meta">
+    <span class="swatch" aria-hidden="true"></span>{{ lang.label }}.
+    Saved {{ snippet.created_at|pretty_date }}{% if snippet.template_name %} from
+    <a href="{{ url_for('generate', template_id=snippet.template_id) }}">{{ snippet.template_name }}</a>{% endif %}.
+  </p>
+</header>
+
+<div class="workbench">
+  <div class="side">
+    <div class="panel actions-panel">
+      <form method="post" action="{{ url_for('toggle_favorite', snippet_id=snippet.id) }}">
+        <button type="submit" class="btn btn-quiet btn-block star-btn" aria-pressed="{{ 'true' if snippet.is_favorite else 'false' }}">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>
+          {{ 'Starred' if snippet.is_favorite else 'Star' }}
+        </button>
+      </form>
+      <a class="btn btn-quiet btn-block" href="{{ url_for('download_snippet', snippet_id=snippet.id) }}">Download {{ filename }}</a>
+      {% if regenerate_url %}
+        <a class="btn btn-quiet btn-block" href="{{ regenerate_url }}">Change values and regenerate</a>
+      {% endif %}
+      <form method="post" action="{{ url_for('delete_snippet', snippet_id=snippet.id) }}"
+            data-confirm="Delete “{{ snippet.title }}”? This can't be undone.">
+        <button type="submit" class="btn btn-danger btn-block">Delete snippet</button>
+      </form>
+    </div>
+
+    {% if snippet.params %}
+      <div class="panel">
+        <h2>Values used</h2>
+        <dl class="values">
+          {% for name, value in snippet.params.items() %}
+            <dt>{{ name.replace('_', ' ')|capitalize }}</dt>
+            <dd>{{ value or '(empty)' }}</dd>
+          {% endfor %}
+        </dl>
+      </div>
+    {% endif %}
+  </div>
+
+  <section class="output" aria-label="Code">
+    <div class="code-panel">
+      <div class="code-bar">
+        <span class="file-name">{{ filename }}</span>
+        <div class="code-actions">
+          <button type="button" class="btn-code" data-copy="#snippet-code">Copy</button>
+        </div>
+      </div>
+      <pre><code id="snippet-code" class="language-{{ lang.hljs }}">{{ snippet.code }}</code></pre>
+    </div>
+  </section>
+</div>
+{% endblock %}

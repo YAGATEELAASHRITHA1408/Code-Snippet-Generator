@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Templates{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1><span>Fill in the blanks.</span> <span>Get working code.</span></h1>
+  <div class="hero-copy">
+    <p class="lede">
+      Pick a template, type a few names, and SnipForge writes the boilerplate for you in
+      Python, JavaScript, Java, C, SQL, HTML or CSS. Save the snippets you want to keep.
+    </p>
+    <p class="hero-count">
+      {{ stats.templates }} templates in {{ stats.languages }} languages.
+      {% if stats.snippets %}
+        <a href="{{ url_for('library') }}">{{ stats.snippets }} snippet{{ 's' if stats.snippets != 1 }} in your library.</a>
+      {% else %}
+        Your library is empty so far.
+      {% endif %}
+    </p>
+    <a class="btn btn-primary" href="#templates">Choose a template</a>
+  </div>
+
+  <figure class="hero-demo">
+    <div class="demo-inputs" aria-hidden="true">
+      <div class="demo-field"><span>Class name</span><mark style="--i:0">Student</mark></div>
+      <div class="demo-field"><span>Attributes</span><mark style="--i:1">name, age, grade</mark></div>
+    </div>
+<pre class="demo-code"><code class="nohighlight">class <mark style="--i:2">Student</mark>:
+    def __init__(self, <mark style="--i:3">name</mark>, <mark style="--i:4">age</mark>, <mark style="--i:5">grade</mark>):
+        self.<mark style="--i:6">name</mark> = <mark style="--i:6">name</mark>
+        self.<mark style="--i:7">age</mark> = <mark style="--i:7">age</mark>
+        self.<mark style="--i:8">grade</mark> = <mark style="--i:8">grade</mark></code></pre>
+    <figcaption>The two values you type end up everywhere they're needed.</figcaption>
+  </figure>
+</section>
+
+<section id="templates" class="browser" aria-labelledby="browser-title">
+  <div class="browser-head">
+    <h2 id="browser-title">Templates</h2>
+    <form class="search" method="get" action="{{ url_for('index') }}#templates" role="search">
+      {% if current_lang %}<input type="hidden" name="lang" value="{{ current_lang }}">{% endif %}
+      <label class="visually-hidden" for="q">Search templates</label>
+      <input id="q" name="q" type="search" value="{{ q }}" placeholder="Search: class, fetch, table…"
+             autocomplete="off" data-live-filter>
+      <button class="btn btn-quiet" type="submit">Search</button>
+    </form>
+  </div>
+
+  <nav class="lang-filter" aria-label="Filter templates by language">
+    <a href="{{ url_for('index', q=q or None) }}#templates" {% if not current_lang %}aria-current="true"{% endif %}>
+      All <span class="count">{{ total }}</span>
+    </a>
+    {% for key, info in LANGUAGES.items() if lang_counts.get(key) %}
+      <a href="{{ url_for('index', lang=key, q=q or None) }}#templates" style="--lang: {{ info.color }}"
+         {% if current_lang == key %}aria-current="true"{% endif %}>
+        <span class="swatch" aria-hidden="true"></span>{{ info.label }} <span class="count">{{ lang_counts[key] }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  <div class="groups">
+    {% for group in groups %}
+      <section class="lang-group" style="--lang: {{ group.info.color }}" data-group>
+        <h3 class="lang-heading"><span class="swatch" aria-hidden="true"></span>{{ group.info.label }}</h3>
+        <ul class="template-list">
+          {% for t in group.templates %}
+            <li class="template-row" data-search="{{ (t.name ~ ' ' ~ t.description ~ ' ' ~ t.category ~ ' ' ~ group.info.label)|lower }}">
+              <a class="template-link" href="{{ url_for('generate', template_id=t.id) }}">
+                <span class="t-name">{{ t.name }}</span>
+                <span class="t-desc">{{ t.description }}</span>
+              </a>
+              <span class="t-cat">
+                {{ t.category }}
+                {% if not t.is_builtin %}<span class="tag-custom">Yours</span>{% endif %}
+              </span>
+              <span class="t-uses">{% if t.use_count %}Used {{ t.use_count }}×{% endif %}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% else %}
+      <div class="empty">
+        <p><strong>No templates match “{{ q }}”.</strong></p>
+        <p>Try a shorter word, pick another language, or <a href="{{ url_for('new_template') }}">write your own template</a>.</p>
+      </div>
+    {% endfor %}
+
+    <div class="empty" data-live-empty hidden>
+      <p><strong>No templates match that search.</strong></p>
+      <p>Try a shorter word, or <a href="{{ url_for('new_template') }}">write your own template</a>.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

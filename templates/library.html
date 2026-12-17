@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}My snippets{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <h1>My snippets</h1>
+  <p class="page-sub">
+    {% if stats.snippets %}
+      {{ stats.snippets }} saved, {{ stats.favorites }} starred.
+    {% else %}
+      Snippets you save from the generator show up here.
+    {% endif %}
+  </p>
+</header>
+
+{% if stats.snippets %}
+<form class="filters" method="get" action="{{ url_for('library') }}" role="search">
+  <div class="field field-inline grow">
+    <label for="q">Search</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="Title or code">
+  </div>
+  <div class="field field-inline">
+    <label for="lang">Language</label>
+    <select id="lang" name="lang">
+      <option value="">All languages</option>
+      {% for key, info in LANGUAGES.items() if key in used_languages %}
+        <option value="{{ key }}" {% if key == current_lang %}selected{% endif %}>{{ info.label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <label class="check">
+    <input type="checkbox" name="fav" value="1" {% if favorites %}checked{% endif %}> Starred only
+  </label>
+  <button class="btn btn-quiet" type="submit">Apply</button>
+  {% if filtering %}<a class="link-reset" href="{{ url_for('library') }}">Clear filters</a>{% endif %}
+</form>
+{% endif %}
+
+{% if snippets %}
+  <ul class="snippet-list">
+    {% for s in snippets %}
+      {% set info = language_info(s.language) %}
+      <li class="snippet-row" style="--lang: {{ info.color }}">
+        <form method="post" action="{{ url_for('toggle_favorite', snippet_id=s.id) }}" class="star-form">
+          <input type="hidden" name="next" value="{{ request.full_path }}">
+          <button type="submit" class="star" aria-pressed="{{ 'true' if s.is_favorite else 'false' }}"
+                  aria-label="{{ 'Remove star from' if s.is_favorite else 'Star' }} {{ s.title }}">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>
+          </button>
+        </form>
+        <div class="snippet-main">
+          <a class="snippet-title" href="{{ url_for('snippet_detail', snippet_id=s.id) }}">{{ s.title }}</a>
+          <pre class="snippet-peek">{{ s.code|first_lines }}</pre>
+        </div>
+        <span class="snippet-lang"><span class="swatch" aria-hidden="true"></span>{{ info.label }}</span>
+        <time class="snippet-date" datetime="{{ s.created_at }}">{{ s.created_at|pretty_date }}</time>
+      </li>
+    {% endfor %}
+  </ul>
+{% elif filtering %}
+  <div class="empty">
+    <p><strong>Nothing matches these filters.</strong></p>
+    <p><a href="{{ url_for('library') }}">Clear filters</a> to see all {{ stats.snippets }} snippets.</p>
+  </div>
+{% else %}
+  <div class="empty empty-large">
+    <p><strong>Your library is empty.</strong></p>
+    <p>Generate code from any template, then choose <em>Save to library</em>.</p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}#templates">Choose a template</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+<div class="empty empty-large not-found">
+  <p class="not-found-code" aria-hidden="true">{ 404 }</p>
+  <h1>That page doesn't exist</h1>
+  <p>The template or snippet may have been deleted, or the address has a typo.</p>
+  <p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Go to templates</a>
+    <a class="btn btn-quiet" href="{{ url_for('library') }}">Open my snippets</a>
+  </p>
+</div>
+{% endblock %}

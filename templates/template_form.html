@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}New template{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <h1>New template</h1>
+  <p class="page-sub">
+    Write the code once with blanks like <code>{{ '{{ class_name }}' }}</code>.
+    SnipForge turns every blank into a form field.
+  </p>
+</header>
+
+{% if errors %}
+  <div class="alert alert-error" role="alert">
+    <div>
+      <strong>Fix {{ 'this' if errors|length == 1 else 'these' }} before saving:</strong>
+      <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    </div>
+  </div>
+{% endif %}
+
+<div class="editor-layout">
+  <form class="panel template-form" method="post" action="{{ url_for('new_template') }}">
+    <div class="form-row">
+      <div class="field grow">
+        <label for="name">Name</label>
+        <input id="name" name="name" value="{{ form.name }}" maxlength="80" placeholder="Express route" required>
+      </div>
+      <div class="field">
+        <label for="language">Language</label>
+        <select id="language" name="language">
+          {% for key, info in LANGUAGES.items() %}
+            <option value="{{ key }}" {% if key == form.language %}selected{% endif %}>{{ info.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="category">Category</label>
+        <input id="category" name="category" value="{{ form.category }}" maxlength="40" list="category-list" placeholder="General">
+        <datalist id="category-list">
+          {% for c in categories %}<option value="{{ c }}">{% endfor %}
+        </datalist>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="description">Description</label>
+      <input id="description" name="description" value="{{ form.description }}" maxlength="240"
+             placeholder="What the generated code does, in one sentence">
+    </div>
+
+    <div class="field">
+      <label for="body">Template code</label>
+      <textarea id="body" name="body" class="code-input" rows="16" spellcheck="false" required
+                placeholder="def {{ '{{ function_name|snake }}' }}():&#10;    return {{ '{{ value }}' }}">{{ form.body }}</textarea>
+    </div>
+
+    <div class="field">
+      <label for="defaults">Example values <span class="optional">(optional, one per line)</span></label>
+      <textarea id="defaults" name="defaults" class="code-input code-input-light" rows="4" spellcheck="false"
+                placeholder="function_name = get total&#10;value = 42">{{ form.defaults }}</textarea>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-quiet" type="submit" name="action" value="preview">Preview</button>
+      <button class="btn btn-primary" type="submit" name="action" value="save">Save template</button>
+    </div>
+  </form>
+
+  <aside class="panel help" aria-labelledby="help-title">
+    <h2 id="help-title">Writing blanks</h2>
+    <p>Wrap a name in double braces to make a blank. Add a helper after <code>|</code> to change how the value is written.</p>
+    <dl class="help-list">
+      {% for name, usage, example in filter_help %}
+        <div>
+          <dt><code>{{ usage }}</code></dt>
+          <dd>{{ example }}</dd>
+        </div>
+      {% endfor %}
+    </dl>
+    <p>Loops end with <code>{{ '{% endfor %}' }}</code>. Conditions use <code>{{ '{% if x %}' }}</code> and <code>{{ '{% endif %}' }}</code>.</p>
+  </aside>
+</div>
+
+{% if preview %}
+  <section class="preview" aria-labelledby="preview-title">
+    <h2 id="preview-title">Preview with example values</h2>
+    {% if params %}
+      <p class="hint">
+        Form fields:
+        {% for p in params %}<code>{{ p.name }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.
+      </p>
+    {% endif %}
+    <div class="code-panel">
+      <div class="code-bar"><span class="file-name">Preview</span></div>
+      <pre><code class="language-{{ lang.hljs }}">{{ preview }}</code></pre>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}
